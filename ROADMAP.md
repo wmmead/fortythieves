@@ -44,7 +44,7 @@ A player who wins a game (all 728 points) is shown a quote about wisdom (and a f
 
 ## Phase 2 — Shareable stats graphic (basic design)
 
-**Status:** built December 15, 2026 on branch `feature/share-stats` (see PROGRESS.md), together with Phase 3. Bill tested it on the Mac and the iPad, and it worked on both.
+**Status:** built and merged to `main` December 15, 2026 (see PROGRESS.md), together with Phase 3. Bill tested it on the Mac and the iPad, and it worked on both.
 
 A Wordle-style image of the player's stats (games played, wins, average score), similar to the circular infograph, which they can share by text, social media, copy/paste or download.
 

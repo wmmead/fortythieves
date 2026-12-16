@@ -1005,7 +1005,7 @@ On the iPad, a fast double tap still zoomed the page now and then, even after th
 ### Verified
 `node --check`. Headless Chrome with touch emulation and real touch events (Chrome cancels the click on a cancelled `touchend`, as iOS does): a fast double tap moved the card, with exactly one click per tap (one real, one synthetic, no duplicates); taps 600ms apart were two real single taps (selected, not moved); a fast double tap on a card and then on the card above it moved both. No console errors. **Bill played two games on the iPad with no zooming.**
 
-## Session: December 15, 2026 — share your stats (branch `feature/share-stats`)
+## Session: December 15, 2026 — share your stats (branch `feature/share-stats`, merged to `main`)
 
 ROADMAP.md, Phases 2 and 3. A picture of the player's stats inside one of Bill's eight medallions, to share, copy or download.
 
