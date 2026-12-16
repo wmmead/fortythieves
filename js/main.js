@@ -8,6 +8,7 @@ import { initResumeOverlay } from './resumeOverlay.js';
 import { initShortcutHints } from './shortcutHints.js';
 import { createBackground } from './background.js';
 import { initAchievements } from './achievements.js';
+import { initShare } from './share.js';
 import { preventDoubleTapZoom } from './noDoubleTapZoom.js';
 
 // iPad: no zooming on a fast double tap, from the intro screen onwards.
@@ -32,6 +33,7 @@ window.addEventListener('DOMContentLoaded', () => {
     initVolumeSlider(); // same for the volume slider
     initShortcutHints(); // labels the menu buttons with their keyboard shortcuts
     initAchievements(); // quote viewer on the achievements page
+    initShare(); // share window
     const playButton = document.getElementById('play-game');
     if (!playButton) return;
 

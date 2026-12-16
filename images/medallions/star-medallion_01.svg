@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #1b2a6e;
+        stroke: #0f1745;
+      }
+
+      .cls-1, .cls-2 {
+        fill-rule: evenodd;
+      }
+
+      .cls-1, .cls-3 {
+        stroke-width: 1.5px;
+      }
+
+      .cls-4, .cls-5, .cls-3, .cls-6 {
+        fill: none;
+      }
+
+      .cls-4, .cls-7, .cls-6 {
+        stroke-width: 5px;
+      }
+
+      .cls-4, .cls-7, .cls-8 {
+        stroke: #242425;
+      }
+
+      .cls-2, .cls-7 {
+        fill: #f3e5d5;
+      }
+
+      .cls-5 {
+        stroke: #c49e73;
+        stroke-width: 3px;
+      }
+
+      .cls-9 {
+        fill: #1a2772;
+      }
+
+      .cls-10 {
+        fill: #f3e6c4;
+      }
+
+      .cls-3 {
+        stroke: #c9a24b;
+      }
+
+      .cls-6 {
+        stroke: #9a91c4;
+      }
+
+      .cls-8 {
+        stroke-width: 6px;
+      }
+    </style>
+  </defs>
+  <path class="cls-2" d="M103.5,300c0,108.52,87.98,196.5,196.5,196.5s196.5-87.98,196.5-196.5-87.98-196.5-196.5-196.5S103.5,191.48,103.5,300ZM135.5,298c0,93.61,73.65,169.5,164.5,169.5s164.5-75.89,164.5-169.5-73.65-169.5-164.5-169.5S135.5,204.39,135.5,298Z"/>
+  <g>
+    <circle class="cls-4" cx="300" cy="300" r="196.5"/>
+    <ellipse class="cls-4" cx="300" cy="298" rx="164.5" ry="169.5"/>
+  </g>
+  <ellipse class="cls-6" cx="300" cy="298.5" rx="181.5" ry="182"/>
+  <path class="cls-8" d="M136,300h56M407,298h57"/>
+  <ellipse class="cls-7" cx="299.5" cy="298" rx="108" ry="104.5"/>
+  <path class="cls-9" d="M228,225h143v143h-143V225ZM300,197l101,101-101,101-101-101L300,197Z"/>
+  <path class="cls-5" d="M301,209.1l24.6,24.6h35.85v35.85l26.55,26.55-26.55,26.5v39.7h-39.7l-24.65,24.7-24.7-24.7h-33.8v-33.8l-28.5-28.5,28.5-28.5v-37.8h37.8L301,209.1Z"/>
+  <g id="Variation_0_Outer_Ring" data-name="Variation 0 Outer Ring">
+    <path class="cls-1" d="M16,300c0,156.85,127.15,284,284,284s284-127.15,284-284S456.85,16,300,16,16,143.15,16,300ZM92,300c0,114.88,93.12,208,208,208s208-93.12,208-208-93.12-208-208-208S92,185.12,92,300Z"/>
+    <circle class="cls-3" cx="300" cy="300" r="213"/>
+    <circle class="cls-3" cx="300" cy="300" r="279"/>
+    <circle class="cls-10" cx="541.27" cy="347.99" r="3"/>
+    <circle class="cls-10" cx="504.54" cy="436.67" r="3"/>
+    <circle class="cls-10" cx="436.67" cy="504.54" r="3"/>
+    <circle class="cls-10" cx="347.99" cy="541.27" r="3"/>
+    <circle class="cls-10" cx="252.01" cy="541.27" r="3"/>
+    <circle class="cls-10" cx="163.33" cy="504.54" r="3"/>
+    <circle class="cls-10" cx="95.46" cy="436.67" r="3"/>
+    <circle class="cls-10" cx="58.73" cy="347.99" r="3"/>
+    <circle class="cls-10" cx="58.73" cy="252.01" r="3"/>
+    <circle class="cls-10" cx="95.46" cy="163.33" r="3"/>
+    <circle class="cls-10" cx="163.33" cy="95.46" r="3"/>
+    <circle class="cls-10" cx="252.01" cy="58.73" r="3"/>
+    <circle class="cls-10" cx="347.99" cy="58.73" r="3"/>
+    <circle class="cls-10" cx="436.67" cy="95.46" r="3"/>
+    <circle class="cls-10" cx="504.54" cy="163.33" r="3"/>
+    <circle class="cls-10" cx="541.27" cy="252.01" r="3"/>
+  </g>
+</svg>

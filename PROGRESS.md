@@ -1005,6 +1005,24 @@ On the iPad, a fast double tap still zoomed the page now and then, even after th
 ### Verified
 `node --check`. Headless Chrome with touch emulation and real touch events (Chrome cancels the click on a cancelled `touchend`, as iOS does): a fast double tap moved the card, with exactly one click per tap (one real, one synthetic, no duplicates); taps 600ms apart were two real single taps (selected, not moved); a fast double tap on a card and then on the card above it moved both. No console errors. **Bill played two games on the iPad with no zooming.**
 
+## Session: December 15, 2026 — share your stats (branch `feature/share-stats`)
+
+ROADMAP.md, Phases 2 and 3. A picture of the player's stats inside one of Bill's eight medallions, to share, copy or download.
+
+### What was added
+- **`js/shareImage.js`** draws the picture: a 1080×1080 canvas turned into a PNG, no library. Paper background, logo, two wedges (average score, win %), the medallion on top, games played in the star, then the quote count and web address. All eight medallions share the same center, so the stats are positioned once, in the medallion's own units. `LEVELS` is the list of quote thresholds. Canvas can't curve text, so `drawCurvedText()` places each letter. Fonts are loaded explicitly first, because canvas text doesn't wait for them.
+- **`js/share.js`** is the share window (`#share` in `index.html`, z-index 1700): Share, Copy image, Copy text, Download. Unsupported buttons are hidden. The picture is made when the window opens, not on the tap, because Safari only shares or copies right after a tap. Copy text has an old-style fallback for plain http.
+- **Opened from** the menu ("share your stats"), the win screen, or by itself once the cards are dealt, at a games milestone or a new medallion. What's been offered is in `localStorage` key `shareOffers` (`{ games, level }`). With nothing saved yet, it starts from where the player already is, so there's no backlog. If something else is open, the offer waits for the next deal. A stats reset clears it.
+- **Link preview:** description and Open Graph tags in `index.html`, with `images/link-preview.jpg` (1200×630).
+- Medallions 01–07 got `width="600" height="600"`: some browsers won't draw an SVG on a canvas without a size.
+- `js/noDoubleTapZoom.js` leaves the share window alone, so its buttons always get a real tap.
+
+### Fixed along the way
+- **An abandoned game was missing from the stats until the deal after next.** `startNewGame()` drew the stats while the abandoned game was still the current one, which the stats skip. They're now redrawn after the new game's record is created, once the deal finishes.
+
+### Verified
+In Chrome's engine on localhost: all eight levels; one- to five-digit game counts; 0% and 100%; Copy image and Copy text reaching the Mac's clipboard; the http text fallback; Download and Share with their final browser step stubbed, as was cancelling the share sheet; the offers at 100 games and at a new medallion (10 quotes, through a simulated win); no repeat offers; closing by X, Escape and the backdrop; a stats reset; phone upright and sideways, and iPad size. Bill then tested it on the Mac and the iPad: on the iPad, the offer came up on reaching 400 games, and he copied and sent the image. **Not confirmed yet:** how the link preview looks in a message.
+
 ## Remaining known issues / possible next steps
 
 - **A ~10-20 ms audio remnant on reload and on the resume button** (iPad only, accepted) — the OS output buffer drains after the master gain is cut; see the September 5 master-gain session. Irreducible from JavaScript, and below the threshold Bill considers noticeable.

@@ -6,6 +6,7 @@ import { createNewGameRecord, updateCurrentGameStats, deleteZeroMoveRecords, get
 import { playFullDealSound, playUndoSound, playWinSound, playFinishNoWinSound } from './audio.js';
 import { awardQuote } from './quoteCollection.js';
 import { refreshAchievements } from './achievements.js';
+import { maybeOfferShare } from './share.js';
 
 /*
 ================================================================================
@@ -150,6 +151,7 @@ export async function initGame() {
     // untouchable until the cards are down, same as in startNewGame().
     setupEventListeners();
     blockUserInteraction();
+    let dealt = false;
     try {
         updateUndoButtonText();
         // Stats go up with the board, before the deal, as in startNewGame(),
@@ -167,11 +169,14 @@ export async function initGame() {
         updateDeckCounter();
         stackDiscard(); // size the (empty) discard zone now that card dimensions are known
         maybeAutoShowInstructions(); // first-visit only: opens 2s after the deal completes
+        dealt = true;
     } finally {
         dealing = false;
         setNewGameEnabled(true);
         unblockUserInteraction();
     }
+    // Offer to share at a milestone, now that the cards are down.
+    if (dealt) maybeOfferShare();
 }
 
 export function setSelectedCard(value) {
@@ -189,6 +194,7 @@ export async function startNewGame() {
     setNewGameEnabled(false);
     // block interaction with the board while the deck is dealt
     blockUserInteraction();
+    let dealt = false;
     try {
         resetMain();
         // Clear all tableau sections, foundations, and discard pile
@@ -227,6 +233,11 @@ export async function startNewGame() {
         updateDeckCounter();
         stackDiscard(); // re-size the (now empty) discard zone for the fresh board
         createNewGameRecord();
+        // Redrawn now that the new game is the current one: a game abandoned
+        // partway was still "current" (and so left out) when the stats were
+        // drawn above.
+        updateGameStatsInfo();
+        dealt = true;
     } finally {
         // In the finally so a failure mid-deal can't leave the board
         // permanently covered by the blocker with the flag stuck on.
@@ -234,6 +245,8 @@ export async function startNewGame() {
         setNewGameEnabled(true);
         unblockUserInteraction();
     }
+    // Offer to share at a milestone, now that the cards are down.
+    if (dealt) maybeOfferShare();
 }
 
 /* ============================================================================

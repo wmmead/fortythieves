@@ -483,6 +483,11 @@ export function updateScoreDisplay(score) {
 // Most recent stats rendered to the graph; used by the win screen on small viewports
 let latestStats = { averageScore: 0, winPercent: 0, gamesPlayed: 0 };
 
+// The same numbers for the share picture (js/share.js).
+export function getLatestStats() {
+    return latestStats;
+}
+
 function refreshStatsGraph(gamesPlayed, averageScore, gamesWon) {
     const winPercent = gamesPlayed > 0 ? Math.round((gamesWon / gamesPlayed) * 100) : 0;
     latestStats = { averageScore, winPercent, gamesPlayed };
@@ -542,7 +547,7 @@ export function showWinScreen( winType, award = null ) {
         figure.append(text, source);
         body.append(figure);
     }
-    // Achievements (left) and new game, side by side. The achievements button
+    // Achievements, share and new game, side by side. The achievements button
     // is handled with the menu's achievements item in events.js.
     const buttons = document.createElement('div');
     buttons.className = 'win-buttons';
@@ -554,7 +559,12 @@ export function showWinScreen( winType, award = null ) {
     newGame.href = '#';
     newGame.className = 'newgame action-bttn center-text';
     newGame.textContent = 'new game';
-    buttons.append(achievements, newGame);
+    // Opens the share window (events.js), like the menu's item.
+    const share = document.createElement('a');
+    share.href = '#';
+    share.className = 'share-link action-bttn center-text';
+    share.textContent = 'share your stats';
+    buttons.append(achievements, share, newGame);
     body.append(buttons);
 
     win.append(heading, body);
