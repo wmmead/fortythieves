@@ -18,6 +18,8 @@ Only plain one-finger taps are touched. Pinches, scrolls and drags (a touch
 that moves more than MOVE_PX) are left alone, so pinch zoom and scrolling
 still work. Form controls (the volume slider, the sound switch) are left
 alone too, so their own tap behaviour is never replaced by a synthetic click.
+So is the share window (share.js): Safari only shares or copies after a real
+tap.
 
 FUNCTIONS
 - preventDoubleTapZoom(): install the listeners (once, at startup).
@@ -48,7 +50,7 @@ export function preventDoubleTapZoom() {
         const now = performance.now();
         const quick = now - lastTapEnd < DOUBLE_TAP_MS;
         lastTapEnd = now;
-        if (!quick || e.target.closest('input, select, textarea, label')) return;
+        if (!quick || e.target.closest('input, select, textarea, label, #share')) return;
 
         e.preventDefault(); // no zoom, and no click from Safari for this tap...
         e.target.dispatchEvent(new MouseEvent('click', { // ...so send it here

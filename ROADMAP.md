@@ -44,6 +44,8 @@ A player who wins a game (all 728 points) is shown a quote about wisdom (and a f
 
 ## Phase 2 — Shareable stats graphic (basic design)
 
+**Status:** built and merged to `main` December 15, 2026 (see PROGRESS.md), together with Phase 3. Bill tested it on the Mac and the iPad, and it worked on both.
+
 A Wordle-style image of the player's stats (games played, wins, average score), similar to the circular infograph, which they can share by text, social media, copy/paste or download.
 
 **Plan**
@@ -59,23 +61,26 @@ A Wordle-style image of the player's stats (games played, wins, average score), 
 - **Image size:** 1080×1080 square works for texts and social posts.
 - Placeholder art until Bill's designs are ready.
 
+**Decided**
+- The graphic shows games played, average score, win %, the quote count and the web address.
+- Offered at 5, 10, 25, 50, 75, 100 games, then every 100, and when a new medallion is earned.
+
 **Open**
-- What exactly the graphic shows besides the three stats (quote count? badge level name?).
-- Milestone list: confirm 5, 10, 25, 50, 75, 100, then every 100.
+- **http vs. https.** The live site answers on both with no redirect, but browsers only allow sharing and copying images on https. Bill's iPad must be on https, since copying the image worked there. Saved data is kept separately for each address, so a redirect would make any http player's games and quotes seem to vanish; they would need to be carried across first.
 
 ---
 
 ## Phase 3 — Badge levels tied to quotes
+
+**Status:** built December 15, 2026 with Phase 2, using Bill's eight medallions (`images/medallions/`).
+
+**Decided:** 0 → 5 → 10 → 15 → 20 → 25 → 30 → 40 quotes (`LEVELS` in `js/shareImage.js`). Steps of five up to 40 would need nine medallions, so 06 covers 30–39 and 07 is kept for the full set. The plan below is the original one, with six designs.
 
 The share graphic grows more elaborate as the player unlocks quotes: about 6 designs in all.
 
 **Plan**
 - Levels are closer together early on, because later quotes come more slowly. Working thresholds with 40 quotes: **0 → 5 → 10 → 20 → 30 → 40 (all)**. The last level marks a complete collection.
 - Each level is a piece of art at a fixed size (1080×1080), with spaces left for the numbers. For each design Bill also supplies where each number goes and its font, size and color, so the code can place them. Levels are added as each design is finished.
-
-**Open**
-- Final thresholds (depend on the final quote count).
-- Bill's six designs.
 
 ---
 

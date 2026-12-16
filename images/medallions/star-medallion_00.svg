@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="Eight-pointed star in a circular medallion">
+  <!-- Outer ring: the area between the ring and the center is transparent -->
+  <path fill="#f3e5d5" fill-rule="evenodd" d="M3.5 200a196.5 196.5 0 1 0 393 0a196.5 196.5 0 1 0 -393 0z M35.5 198a164.5 169.5 0 1 0 329 0a164.5 169.5 0 1 0 -329 0z"/>
+  <g fill="none" stroke="#242425" stroke-width="5">
+    <circle cx="200" cy="200" r="196.5"/>
+    <ellipse cx="200" cy="198" rx="164.5" ry="169.5"/>
+  </g>
+  <ellipse cx="200" cy="198.5" rx="181.5" ry="182" fill="none" stroke="#9a91c4" stroke-width="5"/>
+
+  <!-- Connecting bars -->
+  <path stroke="#242425" stroke-width="6" d="M36 200H92M307 198H364"/>
+
+  <!-- Center disc -->
+  <ellipse cx="199.5" cy="198" rx="108" ry="104.5" fill="#f3e5d5" stroke="#242425" stroke-width="5"/>
+
+  <!-- Star: a square plus the same square turned 45 degrees -->
+  <path fill="#1a2772" d="M128 125H271V268H128z M200 97L301 198L200 299L99 198z"/>
+  <path fill="none" stroke="#c49e73" stroke-width="3" d="M201 109.1L225.6 133.7H261.45V169.55L288 196.1L261.45 222.6V262.3H221.75L197.1 287L172.4 262.3H138.6V228.5L110.1 200L138.6 171.5V133.7H176.4z"/>
+</svg>

@@ -5,6 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Forty Thieves Solitaire</title>
 
+    <!-- Link preview: the title, text and picture shown when the address is
+         pasted into a message or a post. The image address has to be absolute. -->
+    <meta name="description" content="A challenging solitaire game played with two decks of cards. Beat the thieves, capture all the points and collect 40 quotes.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Forty Thieves Solitaire">
+    <meta property="og:description" content="A challenging solitaire game played with two decks of cards. Beat the thieves, capture all the points and collect 40 quotes.">
+    <meta property="og:url" content="https://fortythieves.meaddesign.net/">
+    <meta property="og:image" content="https://fortythieves.meaddesign.net/images/link-preview.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+
     <!-- Favicon: favicon.ico (16/32/48px, with a thin white outline so the
          black spade still shows on dark tab bars) and a home-screen icon for
          iOS on an opaque background. Both are made from images/favicon.png. -->
@@ -26,7 +38,7 @@
     <link rel="stylesheet" href="background.css?v=1.0">
 
     <!-- My Styles -->
-    <link rel="stylesheet" href="styles.css?v=5.0">
+    <link rel="stylesheet" href="styles.css?v=5.1">
 
     <!-- Not deferred: js/background.js reads the Granim global, and a module
          script always runs after parsing, so this is guaranteed to be ready. -->
@@ -98,6 +110,9 @@
                 </li>
                 <li>
                     <a id="achievements-btn" class="action-bttn" href="#">achievements</a>
+                </li>
+                <li>
+                    <a id="share-btn" class="action-bttn" href="#">share your stats</a>
                 </li>
                 <li>
                     <a id="resetstats" class="action-bttn" href="#">reset your stats</a>
@@ -198,6 +213,25 @@
                     <button id="confirm-cancel" class="action-bttn" type="button">Cancel</button>
                 </div>
             </div>
+        </div>
+    </div>
+    <!-- Share window (js/share.js): a picture of the player's stats, and ways
+         to send it. Buttons this browser can't support are hidden by
+         initShare(). -->
+    <div id="share" hidden>
+        <div id="share-panel" role="dialog" aria-modal="true" aria-labelledby="share-title" tabindex="-1">
+            <header>
+                <h2 id="share-title">Share your stats</h2>
+                <button type="button" id="share-close" aria-label="close"></button>
+            </header>
+            <img id="share-preview" alt="your stats, drawn inside a medallion">
+            <div id="share-buttons">
+                <button type="button" id="share-send" class="action-bttn">share</button>
+                <button type="button" id="share-copy-image" class="action-bttn">copy image</button>
+                <button type="button" id="share-copy-text" class="action-bttn">copy text</button>
+                <button type="button" id="share-download" class="action-bttn">download</button>
+            </div>
+            <p id="share-status" role="status"></p>
         </div>
     </div>
     <!-- Achievements: drops in from the top while #container slides down out

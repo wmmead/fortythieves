@@ -8,6 +8,8 @@ import { deleteAllSolitaireUserData } from './stats.js';
 
 import { playNewGameSound } from './audio.js';
 
+import { openShare, closeShare, isShareOpen, resetShareOffers } from './share.js';
+
 import { toggleAchievements, closeAchievements, isAchievementsOpen, refreshAchievements } from './achievements.js';
 
 
@@ -87,6 +89,8 @@ export function setupEventListeners() {
     });
 
     document.addEventListener('click', function(e) {
+        // The share window handles its own clicks (share.js).
+        if (e.target.closest('#share')) return;
         const card = e.target.closest('.card');
         const candidate = e.target.closest('.candidate');
         const deck = e.target.closest('#deck');
@@ -103,6 +107,9 @@ export function setupEventListeners() {
         // The menu item, or the button on the win screen
         const achievementsBtn = e.target.closest('#achievements-btn, .achievements-link');
 
+        // The menu item, or the button on the win screen
+        const shareBtn = e.target.closest('#share-btn, .share-link');
+
         if (achievementsBtn) {
             e.preventDefault(); // it's an <a href="#">
             closeMenu();
@@ -112,8 +119,14 @@ export function setupEventListeners() {
         // While the achievements page is open the menu stays on top of it, but
         // only its sound controls and the achievements item work; the game
         // buttons are greyed out (styles.css) and ignored here.
-        if (isAchievementsOpen() && (undoBtn || howToPlay || newGame || resetStats)) {
+        if (isAchievementsOpen() && (undoBtn || howToPlay || newGame || resetStats || shareBtn)) {
             e.preventDefault();
+            return;
+        }
+        if (shareBtn) {
+            e.preventDefault(); // it's an <a href="#">
+            closeMenu();
+            openShare();
             return;
         }
         if (howToPlay) {
@@ -162,6 +175,7 @@ export function setupEventListeners() {
             closeConfirmDialog();
             // deletes all data, collected quotes included
             deleteAllSolitaireUserData();
+            resetShareOffers(); // milestones start over too
             refreshAchievements(); // back to the "win a game to earn one" message
             // sets the data in the stats window
             resetGameStatsInfo();
@@ -190,6 +204,12 @@ export function setupEventListeners() {
 
     // Close the instructions popup / reset-stats confirmation / achievements page on Escape
     document.addEventListener('keydown', function(e) {
+        // The share window is on top of everything else: Escape closes just
+        // that, and the game's shortcuts wait until it's gone.
+        if (isShareOpen()) {
+            if (e.key === 'Escape') closeShare();
+            return;
+        }
         if (e.key === 'Escape') {
             closeInstructions();
             closeConfirmDialog();
