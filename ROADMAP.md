@@ -65,7 +65,14 @@ A Wordle-style image of the player's stats (games played, wins, average score), 
 - The graphic shows games played, average score, win %, the quote count and the web address.
 - Offered at 5, 10, 25, 50, 75, 100 games, then every 100, and when a new medallion is earned.
 
-**Design notes for later** (December 15, 2026; what's live works, and Bill is thinking these over)
+**Redesign, December 17, 2026** (on `main`; Bill is uploading it to try)
+- **New picture** from Bill's design: the game's starry gradient, a large medallion filling most of the picture, a smaller thief over its upper left, and the title on one line across the top, drawn in Jomhuria. White curved text outside the medallion: the quote count clockwise from about 12:45 (any earlier runs into the title), the web address counterclockwise from 9 o'clock. The first version had a smaller medallion; in a real text message it and its text were too small to read. Art in `images/share/`. Every position is a setting in `js/shareImage.js` (`LAYOUT`), and any of them can be changed for one level (`LEVEL_LAYOUT`).
+- **All eight medallions are the same size now:** Bill redrew 00 with a plain outer ring. The old 00 is kept as `images/medallions/star-medallion-center.svg`, the stats circle drawn in the middle of every level. The rings and the stats circle are drawn at their natural proportion.
+- **Curved text sits 5px outside each medallion** (`textGap`), measured to the nearest part of the letters, at 44px. It can't grow much: about 45px of room is left at 3 o'clock, which the quote count passes. Each medallion's reach is in `RING_EDGE`; re-measure it if a medallion is redrawn.
+- **Two buttons instead of four:** share (the share sheet) and a copy icon (copies the picture). Without a share sheet, the copy icon is labelled "copy image" and fills the row. With neither (plain http), the window says to hold or right-click the picture. Download and copy text are gone: people screenshot, and the copy button covers pasting.
+- **Still open:** whether to drop the link card (Bill isn't sure it's needed); whether to also copy a link with the picture (apps paste only one of the two, so it's unreliable).
+
+**Design notes from December 15** (most now settled by the redesign above)
 - **There are two images to design:**
   - *Stats image:* square, 1080×1080, drawn for each player by `js/shareImage.js`. It can't be a link itself; no image file can.
   - *Link card:* wide, 1200×630, the fixed file `images/link-preview.jpg`. Apps such as Messages show it in place of the web address, and tapping it opens the game. To change it, replace the file at the same size and upload it; no code changes. Apps save previews, so an old one can linger.

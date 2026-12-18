@@ -1023,6 +1023,20 @@ ROADMAP.md, Phases 2 and 3. A picture of the player's stats inside one of Bill's
 ### Verified
 In Chrome's engine on localhost: all eight levels; one- to five-digit game counts; 0% and 100%; Copy image and Copy text reaching the Mac's clipboard; the http text fallback; Download and Share with their final browser step stubbed, as was cancelling the share sheet; the offers at 100 games and at a new medallion (10 quotes, through a simulated win); no repeat offers; closing by X, Escape and the backdrop; a stats reset; phone upright and sideways, and iPad size. Bill then tested it on the Mac and the iPad: on the iPad, the offer came up on reaching 400 games, and he copied and sent the image. The link preview also shows correctly in Messages. Design notes for the next round are in ROADMAP.md, Phase 2.
 
+## Session: December 17, 2026 — share image redesign (on `main`)
+
+Bill redesigned the share picture and simplified the window; details in ROADMAP.md, Phase 2 ("Redesign, December 17").
+
+- **`js/shareImage.js` rewritten** for layered art: background, the level's medallion ring, the stats circle on top (`star-medallion-center.svg`), curved text, then the thief and title in front. The title is drawn in Jomhuria, sized and placed by the letters' outline to match Bill's title art.
+- **Final layout** (Bill's second design, after the first proved too small to read in a text message): center 576,589; `centerScale` 1.574 and `ringScale` 1.567 (natural proportion); title from `title-v3.png`; curved text white, 44px, quote count from 0.75 o'clock, address from 9 o'clock. Positions were measured from Bill's position images (`~/Desktop/fortythieves-images/`) by pixel scanning and checked by laying the result over them: they agree to a pixel or two.
+- `drawCircleText()` replaces the old curved-text helper: clockwise text stands outward, counterclockwise text reads upright along the bottom; centered or starting at an angle given in clock hours.
+- **Curved text 5px from each medallion:** `RING_EDGE` holds each SVG's reach (scallop tips included), measured from the files. The text circle is moved out by how far the letters reach toward the medallion (`actualBoundingBoxDescent` for the quote count, `Ascent` for the address).
+- **Share window:** two buttons, `#share-send` and the `#share-copy` icon (inline SVG; `.solo` shows its label when there's no share sheet). The copy-text and download code and the `.share-copy-box` style are gone. With neither button available, the status line says to hold or right-click the picture.
+- New files: `images/share/background.jpg` (Bill's PNG as a JPG, 81 KB), `images/share/thief.png`, Bill's new `star-medallion_00.svg` (with `width`/`height` added). `star-medallion_00.svg` was renamed to `star-medallion-center.svg`.
+
+### Verified
+Chrome's engine on localhost: all eight levels rendered and compared with Bill's mockups; the window with only the copy button (as in this browser) and with both (share sheet stubbed); a real click on the copy icon put the PNG on the Mac's clipboard; phone width. **Not tested:** Safari and the real iPad share sheet with the new window.
+
 ## Remaining known issues / possible next steps
 
 - **A ~10-20 ms audio remnant on reload and on the resume button** (iPad only, accepted) — the OS output buffer drains after the master gain is cut; see the September 5 master-gain session. Irreducible from JavaScript, and below the threshold Bill considers noticeable.

@@ -215,9 +215,10 @@
             </div>
         </div>
     </div>
-    <!-- Share window (js/share.js): a picture of the player's stats, and ways
-         to send it. Buttons this browser can't support are hidden by
-         initShare(). -->
+    <!-- Share window (js/share.js): a picture of the player's stats, a share
+         button (the device's share sheet) and a copy icon (copies the
+         picture). Either is hidden by initShare() where the browser can't
+         do it. -->
     <div id="share" hidden>
         <div id="share-panel" role="dialog" aria-modal="true" aria-labelledby="share-title" tabindex="-1">
             <header>
@@ -227,9 +228,11 @@
             <img id="share-preview" alt="your stats, drawn inside a medallion">
             <div id="share-buttons">
                 <button type="button" id="share-send" class="action-bttn">share</button>
-                <button type="button" id="share-copy-image" class="action-bttn">copy image</button>
-                <button type="button" id="share-copy-text" class="action-bttn">copy text</button>
-                <button type="button" id="share-download" class="action-bttn">download</button>
+                <!-- The label only shows when there's no share button beside it. -->
+                <button type="button" id="share-copy" class="action-bttn" aria-label="copy image" title="copy image">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+                    <span class="copy-label">copy image</span>
+                </button>
             </div>
             <p id="share-status" role="status"></p>
         </div>

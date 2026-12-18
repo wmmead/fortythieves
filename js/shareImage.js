@@ -3,16 +3,17 @@ shareImage.js — draws the picture of the player's stats that they can share
 (see ROADMAP.md, Phases 2 and 3). Only drawing here; the share window and its
 buttons are in share.js.
 
-The picture is a 1080×1080 PNG: the logo, one of Bill's medallions with the
-stats inside it (the same two wedges as the in-game graphic, statsGraph.js),
-the quote count and the web address. It's drawn on a <canvas>, so there is no
-library and nothing is fetched from another site.
+The picture is a 1080×1080 PNG, layered from Bill's design: the starry
+background (images/share/background.jpg), the medallion with the stats inside
+it (the same two wedges as the in-game graphic, statsGraph.js), the quote
+count and web address curving around it, then the thief
+(images/share/thief.png) and the title in front. It's drawn on a <canvas>,
+so there is no library and nothing is fetched from another site.
 
 The medallion gets more elaborate as the player collects quotes (LEVELS).
-All eight share the same stats circle in the middle, so one set of positions
-works for every level. Positions are in that circle's own units: 400 across,
-with (0, 0) at its center. Level 0 is only the circle, on a 400×400 canvas;
-the others add an outer ring, on a 600×600 canvas.
+Every level has the same stats circle in the middle, with that level's
+medallion ring around it. LAYOUT holds the positions, and LEVEL_LAYOUT can
+change any of them for one level.
 
 FUNCTIONS
 - medallionLevel(quoteCount): which medallion (0-7) that many quotes earns.
@@ -28,16 +29,49 @@ const SIZE = 1080;
 const MAX_SCORE = 728;
 const WEB_ADDRESS = 'fortythieves.meaddesign.net';
 
-// Where the medallion sits, and how many pixels one of its units takes up.
-// Level 0 has no outer ring, so it's drawn larger to fill more of the space.
-const CENTER = { x: SIZE / 2, y: 549 };
-const SCALE = 1.29;
-const SCALE_LEVEL_0 = 1.75;
+/* ---------- layout ----------
+   Measured from Bill's second design (December 17, 2026): a bigger
+   medallion filling most of the picture, a smaller thief over its upper
+   left, and the title on one line across the top. Everything is in pixels of the
+   1080×1080 picture, except the scales, which are pixels per medallion unit.
+
+   The stats circle in the middle is always star-medallion-center.svg at
+   centerScale. Only the outer ring of each level's medallion shows (at
+   ringScale, the same size within a pixel); the stats circle is drawn on
+   top and hides its middle.
+
+   The curved text sits textGap pixels outside the medallion's outer edge
+   (RING_EDGE), measured to the nearest part of the letters.
+
+   LEVEL_LAYOUT can move or resize anything for one level: give only what
+   changes, for example 3: { textGap: 8 }. */
+const LAYOUT = {
+    center: { x: 576, y: 589 },
+    centerScale: 1.574,
+    ringScale: 1.567,
+    // Curved text: angles in clock hours (2 = two o'clock)
+    textGap: 5,
+    // Starts here, running clockwise. Much before 12:45 it runs into the title.
+    quotesStartHour: 0.75,
+    addressStartHour: 9,     // starts here, running counterclockwise
+    curvedFont: '400 44px "PT Sans Narrow", sans-serif',
+    curvedColor: '#fff',
+    // Title: the left and top (forty) or bottom (thieves) of the letters
+    forty: { left: 332, top: 25, width: 207 },
+    thieves: { left: 551, bottom: 100, width: 299 },
+};
+const LEVEL_LAYOUT = {
+    0: {},
+};
+
+// How far each medallion reaches from its center (to the tips of any
+// scallops), in its own units: the SVGs are 600 across. Measured from the
+// files; re-measure if a medallion is redrawn.
+const RING_EDGE = [284.9, 284.9, 284.9, 282.1, 284.9, 289.7, 291.5, 290.6];
 
 const COLORS = {
     navy: '#0d1532',
     red: '#c40c02',
-    brown: '#482307',
     empty: '#6458a3',     // the part of each half circle not filled in
     scoreWedge: '#0a133b',
     winWedge: '#d3140a',
@@ -70,49 +104,69 @@ function drawWedge(ctx, fraction, clockwise, color) {
     ctx.fill();
 }
 
+// Clock hours to an angle in radians, clockwise from 12 o'clock.
+const hour = h => h * Math.PI / 6;
+
 // Canvas can't put text on a curve, so each letter is drawn on its own,
-// turned to follow the circle. Centered on the top of the circle, or on the
-// bottom (reading left to right there too).
-function drawCurvedText(ctx, text, radius, bottom) {
-    const spacing = 1.5;
+// turned to follow the circle. Clockwise text sits on the outside of the
+// circle (tops of the letters outward, as at the top of a clock);
+// counterclockwise text reads upright along the bottom (tops inward).
+// align 'center' centers the text on angle; 'start' begins it there.
+function drawCircleText(ctx, text, radius, angle, { clockwise = true, align = 'center', spacing = 1.5 } = {}) {
     const letters = [...text];
     const widths = letters.map(letter => ctx.measureText(letter).width + spacing);
     const total = widths.reduce((sum, w) => sum + w, 0);
-    let along = -total / 2;
+    let along = align === 'center' ? -total / 2 : 0;
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
     letters.forEach((letter, i) => {
-        const angle = (along + widths[i] / 2) / radius;
+        const offset = (along + widths[i] / 2) / radius;
         along += widths[i];
         ctx.save();
-        ctx.rotate(bottom ? -angle : angle);
-        ctx.fillText(letter, 0, bottom ? radius : -radius);
+        if (clockwise) {
+            ctx.rotate(angle + offset);
+            ctx.fillText(letter, 0, -radius);
+        } else {
+            ctx.rotate(angle - offset - Math.PI);
+            ctx.fillText(letter, 0, radius);
+        }
         ctx.restore();
     });
+    ctx.restore();
 }
 
-// "forty" in navy and "thieves" in red, side by side, centered.
-function drawLogo(ctx, y) {
-    ctx.font = '176px Jomhuria, serif';
-    ctx.textBaseline = 'alphabetic';
+// One word of the title, sized and placed by its letters' outline (not the
+// font's line box), to match Bill's artwork: box is { left, width } plus
+// top or bottom.
+function drawTitleWord(ctx, word, box, color) {
+    ctx.font = '100px Jomhuria, serif';
+    let m = ctx.measureText(word);
+    const size = 100 * box.width / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight);
+    ctx.font = `${size}px Jomhuria, serif`;
+    m = ctx.measureText(word);
+    const x = box.left + m.actualBoundingBoxLeft;
+    const y = box.top !== undefined
+        ? box.top + m.actualBoundingBoxAscent
+        : box.bottom - m.actualBoundingBoxDescent;
+    ctx.fillStyle = color;
     ctx.textAlign = 'left';
-    const gap = 26;
-    const first = ctx.measureText('forty').width;
-    const second = ctx.measureText('thieves').width;
-    const x = (SIZE - first - gap - second) / 2;
-    ctx.fillStyle = COLORS.navy;
-    ctx.fillText('forty', x, y);
-    ctx.fillStyle = COLORS.red;
-    ctx.fillText('thieves', x + first + gap, y);
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(word, x, y);
 }
 
 export async function createShareImage({ gamesPlayed, averageScore, winPercent, quoteCount, quoteTotal }) {
     const level = medallionLevel(quoteCount);
-    const [paper, medallion] = await Promise.all([
-        loadImage('images/background7.jpg'),
+    const layout = { ...LAYOUT, ...LEVEL_LAYOUT[level] };
+    const [background, thief, center, ring] = await Promise.all([
+        loadImage('images/share/background.jpg'),
+        loadImage('images/share/thief.png'),
+        loadImage('images/medallions/star-medallion-center.svg'),
         loadImage(`images/medallions/star-medallion_0${level}.svg`),
         // Canvas text doesn't wait for web fonts the way page text does.
-        document.fonts.load('176px Jomhuria'),
-        document.fonts.load('400 40px "PT Sans Narrow"'),
-        document.fonts.load('700 40px "PT Sans Narrow"'),
+        document.fonts.load('100px Jomhuria'),
+        document.fonts.load('400 44px "PT Sans Narrow"'),
+        document.fonts.load('700 34px "PT Sans Narrow"'),
     ]);
 
     const canvas = document.createElement('canvas');
@@ -120,54 +174,61 @@ export async function createShareImage({ gamesPlayed, averageScore, winPercent, 
     canvas.height = SIZE;
     const ctx = canvas.getContext('2d');
 
-    // Paper, with the same border as the game's panels
-    ctx.drawImage(paper, 0, 0, SIZE, SIZE);
-    ctx.strokeStyle = '#cac4b7';
-    ctx.lineWidth = 20;
-    ctx.strokeRect(10, 10, SIZE - 20, SIZE - 20);
+    ctx.drawImage(background, 0, 0, SIZE, SIZE);
 
-    drawLogo(ctx, 134);
-
-    // Medallion and stats
     ctx.save();
-    ctx.translate(CENTER.x, CENTER.y);
-    const scale = level === 0 ? SCALE_LEVEL_0 : SCALE;
-    ctx.scale(scale, scale);
+    ctx.translate(layout.center.x, layout.center.y);
 
+    // The level's medallion, under everything else
+    const ringWidth = 600 * layout.ringScale;
+    ctx.drawImage(ring, -ringWidth / 2, -ringWidth / 2, ringWidth, ringWidth);
+
+    // The stats circle: wedges, then the level 0 medallion on top
+    ctx.save();
+    ctx.scale(layout.centerScale, layout.centerScale);
     ctx.beginPath();
     ctx.ellipse(0, -2, 166, 171, 0, 0, Math.PI * 2);
     ctx.fillStyle = COLORS.empty;
     ctx.fill();
     drawWedge(ctx, averageScore / MAX_SCORE, true, COLORS.scoreWedge);
     drawWedge(ctx, winPercent / 100, false, COLORS.winWedge);
-
-    const width = level === 0 ? 400 : 600;
-    ctx.drawImage(medallion, -width / 2, -width / 2, width, width);
+    ctx.drawImage(center, -200, -200, 400, 400);
 
     ctx.fillStyle = COLORS.white;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
     ctx.font = '700 33px "PT Sans Narrow", sans-serif';
-    drawCurvedText(ctx, `average ${Math.round(averageScore)} pts`, 137, false);
-    drawCurvedText(ctx, `${winPercent}% wins`, 137, true);
+    drawCircleText(ctx, `average ${Math.round(averageScore)} pts`, 137, hour(0));
+    drawCircleText(ctx, `${winPercent}% wins`, 137, hour(6), { clockwise: false });
 
     // Games played, in the star. Smaller once it reaches five digits.
     const games = String(gamesPlayed);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
     ctx.font = `700 ${games.length > 4 ? 56 : 72}px "PT Sans Narrow", sans-serif`;
     ctx.fillText(games, 0, -13);
     ctx.font = '400 30px "PT Sans Narrow", sans-serif';
     ctx.fillText(gamesPlayed === 1 ? 'game' : 'games', 0, 36);
     ctx.restore();
 
-    // Quote count and web address
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = COLORS.brown;
-    ctx.font = '400 40px "PT Sans Narrow", sans-serif';
-    ctx.fillText(`${quoteCount} of ${quoteTotal} quotes collected`, SIZE / 2, 982);
-    ctx.fillStyle = COLORS.navy;
-    ctx.font = '700 44px "PT Sans Narrow", sans-serif';
-    ctx.fillText(WEB_ADDRESS, SIZE / 2, 1031);
+    // Quote count around the upper right, web address along the bottom
+    // Each is drawn with the middle of its letters on a circle, so that
+    // circle is moved out by however far the letters reach toward the
+    // medallion: below the middle for the quote count (its letters stand
+    // outward), above it for the address (its letters stand inward).
+    ctx.fillStyle = layout.curvedColor;
+    ctx.font = layout.curvedFont;
+    ctx.textBaseline = 'middle';
+    const edge = RING_EDGE[level] * layout.ringScale + layout.textGap;
+    const quotes = `${quoteCount} of ${quoteTotal} quotes collected`;
+    drawCircleText(ctx, quotes, edge + ctx.measureText(quotes).actualBoundingBoxDescent,
+        hour(layout.quotesStartHour), { align: 'start' });
+    drawCircleText(ctx, WEB_ADDRESS, edge + ctx.measureText(WEB_ADDRESS).actualBoundingBoxAscent,
+        hour(layout.addressStartHour), { clockwise: false, align: 'start' });
+    ctx.restore();
+
+    // The thief in front of the medallion, then the title
+    ctx.drawImage(thief, 0, 0, SIZE, SIZE);
+    drawTitleWord(ctx, 'forty', layout.forty, COLORS.navy);
+    drawTitleWord(ctx, 'thieves', layout.thieves, COLORS.red);
 
     return new Promise((resolve, reject) => {
         canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('could not make the PNG')), 'image/png');

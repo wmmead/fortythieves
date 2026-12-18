@@ -1605,16 +1605,49 @@ html.achievements-open {
 
 #share-buttons {
     display: flex;
-    flex-wrap: wrap;
     gap: 10px;
     margin-top: 16px;
 }
 
-/* Two to a row; one left over takes the whole row. */
 #share-buttons .action-bttn {
-    flex: 1 1 40%;
     justify-content: center;
+    align-items: center;
     padding: .8rem .5rem;
+}
+
+#share-send {
+    flex: 1;
+}
+
+/* A square icon button beside the share button. With no share button
+   (.solo), it fills the row and shows its label too. */
+#share-copy {
+    flex: 0 0 auto;
+    aspect-ratio: 1 / 1;
+    gap: 8px;
+}
+
+#share-copy svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#share-copy .copy-label {
+    display: none;
+}
+
+#share-copy.solo {
+    flex: 1;
+    aspect-ratio: auto;
+}
+
+#share-copy.solo .copy-label {
+    display: inline;
 }
 
 #share-status {
@@ -1623,16 +1656,6 @@ html.achievements-open {
     text-align: center;
     line-height: 1.3;
     color: #482307;
-}
-
-/* Used for a moment to copy text on plain http pages. */
-.share-copy-box {
-    position: fixed;
-    top: 0;
-    left: 0;
-    opacity: 0;
-    user-select: text;
-    -webkit-user-select: text;
 }
 
 @media screen and (max-width: 700px) {

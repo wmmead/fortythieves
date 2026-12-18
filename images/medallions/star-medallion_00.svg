@@ -1,19 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="Eight-pointed star in a circular medallion">
-  <!-- Outer ring: the area between the ring and the center is transparent -->
-  <path fill="#f3e5d5" fill-rule="evenodd" d="M3.5 200a196.5 196.5 0 1 0 393 0a196.5 196.5 0 1 0 -393 0z M35.5 198a164.5 169.5 0 1 0 329 0a164.5 169.5 0 1 0 -329 0z"/>
-  <g fill="none" stroke="#242425" stroke-width="5">
-    <circle cx="200" cy="200" r="196.5"/>
-    <ellipse cx="200" cy="198" rx="164.5" ry="169.5"/>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <style>
+      .cls-1, .cls-2, .cls-3, .cls-4 {
+        fill: none;
+      }
+
+      .cls-1, .cls-5, .cls-4 {
+        stroke-width: 5px;
+      }
+
+      .cls-1, .cls-5, .cls-6 {
+        stroke: #242425;
+      }
+
+      .cls-7, .cls-5 {
+        fill: #f3e5d5;
+      }
+
+      .cls-7, .cls-8 {
+        fill-rule: evenodd;
+      }
+
+      .cls-2 {
+        stroke: #c49e73;
+        stroke-width: 3px;
+      }
+
+      .cls-9 {
+        fill: #1a2772;
+      }
+
+      .cls-3 {
+        stroke: #c9a24b;
+      }
+
+      .cls-3, .cls-8 {
+        stroke-width: 1.5px;
+      }
+
+      .cls-4 {
+        stroke: #9a91c4;
+      }
+
+      .cls-6 {
+        stroke-width: 6px;
+      }
+
+      .cls-8 {
+        fill: #99bcce;
+        stroke: #0f1745;
+      }
+    </style>
+  </defs>
+  <path class="cls-7" d="M103.5,300c0,108.52,87.98,196.5,196.5,196.5s196.5-87.98,196.5-196.5-87.98-196.5-196.5-196.5S103.5,191.48,103.5,300ZM135.5,298c0,93.61,73.65,169.5,164.5,169.5s164.5-75.89,164.5-169.5-73.65-169.5-164.5-169.5S135.5,204.39,135.5,298Z"/>
+  <g>
+    <circle class="cls-1" cx="300" cy="300" r="196.5"/>
+    <ellipse class="cls-1" cx="300" cy="298" rx="164.5" ry="169.5"/>
   </g>
-  <ellipse cx="200" cy="198.5" rx="181.5" ry="182" fill="none" stroke="#9a91c4" stroke-width="5"/>
-
-  <!-- Connecting bars -->
-  <path stroke="#242425" stroke-width="6" d="M36 200H92M307 198H364"/>
-
-  <!-- Center disc -->
-  <ellipse cx="199.5" cy="198" rx="108" ry="104.5" fill="#f3e5d5" stroke="#242425" stroke-width="5"/>
-
-  <!-- Star: a square plus the same square turned 45 degrees -->
-  <path fill="#1a2772" d="M128 125H271V268H128z M200 97L301 198L200 299L99 198z"/>
-  <path fill="none" stroke="#c49e73" stroke-width="3" d="M201 109.1L225.6 133.7H261.45V169.55L288 196.1L261.45 222.6V262.3H221.75L197.1 287L172.4 262.3H138.6V228.5L110.1 200L138.6 171.5V133.7H176.4z"/>
+  <ellipse class="cls-4" cx="300" cy="298.5" rx="181.5" ry="182"/>
+  <path class="cls-6" d="M136,300h56M407,298h57"/>
+  <ellipse class="cls-5" cx="299.5" cy="298" rx="108" ry="104.5"/>
+  <path class="cls-9" d="M228,225h143v143h-143V225ZM300,197l101,101-101,101-101-101L300,197Z"/>
+  <path class="cls-2" d="M301,209.1l24.6,24.6h35.85v35.85l26.55,26.55-26.55,26.5v39.7h-39.7l-24.65,24.7-24.7-24.7h-33.8v-33.8l-28.5-28.5,28.5-28.5v-37.8h37.8L301,209.1Z"/>
+  <g id="Variation_1_Plain_Outer_Ring" data-name="Variation 1 Plain Outer Ring">
+    <path class="cls-8" d="M16,300c0,156.85,127.15,284,284,284s284-127.15,284-284S456.85,16,300,16,16,143.15,16,300ZM92,300c0,114.88,93.12,208,208,208s208-93.12,208-208-93.12-208-208-208S92,185.12,92,300Z"/>
+    <circle class="cls-3" cx="300" cy="300" r="213"/>
+    <circle class="cls-3" cx="300" cy="300" r="279"/>
+  </g>
 </svg>

@@ -4,10 +4,11 @@ ROADMAP.md, Phase 2). The picture itself is drawn by shareImage.js.
 
 The window opens from the menu, from the win screen, or by itself after a deal
 when the player has reached a new number of games (GAME_MILESTONES) or a new
-medallion. It shows the picture with up to four buttons: Share (the device's
-own share sheet), Copy image, Copy text and Download. Buttons the browser
-can't support are hidden. Share, Copy image and modern clipboard access exist
-only on https pages, so on plain http only Copy text and Download appear.
+medallion. It shows the picture with two buttons: Share (the device's own
+share sheet, with the picture and a line of text with the web address) and a
+copy icon (copies the picture). Either is hidden where the browser can't do
+it; with no share sheet, the copy icon gets a label. Both need an https page:
+on plain http the window says to hold or right-click the picture instead.
 
 The picture is made as soon as the window opens, not when a button is tapped:
 Safari only allows sharing and copying straight after a tap, with nothing slow
@@ -38,6 +39,10 @@ const OFFERS_KEY = 'shareOffers';
 const GAME_MILESTONES = [5, 10, 25, 50, 75, 100];
 
 let imageFile = null;  // the finished picture, as a File
+let noButtons = false; // neither button works here (plain http, old browsers)
+
+// What's left when a browser can't share or copy: its own menu on the picture.
+const FALLBACK_HINT = 'Hold your finger on the picture, or right-click it, to copy or save it.';
 let previewUrl = null;
 let openCount = 0;     // tells a slow picture that its window has been replaced
 let openedAt = 0;
@@ -128,7 +133,7 @@ function setStatus(message) {
 
 // Greyed out, and ignored, until the picture is ready.
 function setImageReady(ready) {
-    ['share-send', 'share-copy-image', 'share-download'].forEach(id => {
+    ['share-send', 'share-copy'].forEach(id => {
         el(id).disabled = !ready;
         el(id).classList.toggle('disabled', !ready);
     });
@@ -155,7 +160,7 @@ export async function openShare(message = 'Share your stats') {
 
     imageFile = null;
     setImageReady(false);
-    setStatus('');
+    setStatus(noButtons ? FALLBACK_HINT : '');
     el('share-preview').removeAttribute('src');
     try {
         const blob = await createShareImage(shareStats());
@@ -167,7 +172,7 @@ export async function openShare(message = 'Share your stats') {
         setImageReady(true);
     } catch (error) {
         console.error('share image:', error);
-        if (thisOpen === openCount) setStatus('The image couldn’t be made. You can still copy the text.');
+        if (thisOpen === openCount) setStatus('The image couldn’t be made.');
     }
 }
 
@@ -190,7 +195,7 @@ async function sendShare() {
     } catch (error) {
         if (error.name === 'AbortError') return; // the player closed the share sheet
         console.error('share:', error);
-        setStatus('Sharing didn’t work here. Try copying or downloading instead.');
+        setStatus('Sharing didn’t work here. Try copying the image instead.');
     }
 }
 
@@ -201,53 +206,26 @@ async function copyImage() {
         setStatus('Image copied.');
     } catch (error) {
         console.error('copy image:', error);
-        setStatus('The image couldn’t be copied. Try downloading it instead.');
+        setStatus(`The image couldn’t be copied. ${FALLBACK_HINT}`);
     }
-}
-
-// The old way to copy, for plain http pages, which have no navigator.clipboard.
-function copyTextFallback(text) {
-    const box = document.createElement('textarea');
-    box.value = text;
-    box.readOnly = true; // no on-screen keyboard
-    box.className = 'share-copy-box';
-    el('share-panel').append(box);
-    box.focus({ preventScroll: true });
-    box.setSelectionRange(0, text.length);
-    const copied = document.execCommand('copy');
-    box.remove();
-    if (!copied) throw new Error('copy command refused');
-}
-
-async function copyText() {
-    const text = shareText();
-    try {
-        if (navigator.clipboard) await navigator.clipboard.writeText(text);
-        else copyTextFallback(text);
-        setStatus('Text copied.');
-    } catch (error) {
-        console.error('copy text:', error);
-        setStatus('The text couldn’t be copied.');
-    }
-}
-
-function download() {
-    if (!imageFile) return;
-    const link = document.createElement('a');
-    link.href = previewUrl;
-    link.download = FILE_NAME;
-    link.click();
 }
 
 export function initShare() {
-    el('share-send').hidden = !canShareFiles();
-    el('share-copy-image').hidden = !(navigator.clipboard?.write && window.ClipboardItem);
+    const canShare = canShareFiles();
+    const canCopy = !!(navigator.clipboard?.write && window.ClipboardItem);
+    el('share-send').hidden = !canShare;
+    el('share-copy').hidden = !canCopy;
+    el('share-copy').classList.toggle('solo', canCopy && !canShare);
+    noButtons = !canShare && !canCopy;
 
     el('share-send').addEventListener('click', sendShare);
-    el('share-copy-image').addEventListener('click', copyImage);
-    el('share-copy-text').addEventListener('click', copyText);
-    el('share-download').addEventListener('click', download);
+    el('share-copy').addEventListener('click', copyImage);
     el('share-close').addEventListener('click', closeShare);
+    // As on the achievements page: a mouse click doesn't focus the buttons,
+    // so no focus ring is left around them. Tabbing to them still does.
+    el('share-buttons').addEventListener('mousedown', e => {
+        if (e.target.closest('button')) e.preventDefault();
+    });
     // A click on the dimmed area around the panel closes it too. Not straight
     // away: when the window opens by itself after a deal, the player may
     // already be tapping a card.
