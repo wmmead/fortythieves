@@ -1850,7 +1850,9 @@ html.achievements-open {
         height: auto;
     }
 
-    #deck, #empty {
+    /* All three states of the same slot: the deck, the reset button it turns
+       into when the deck runs out (#refresh), and the empty slot. */
+    #deck, #refresh, #empty {
         grid-row: 2;
         grid-column: 1;
         align-self: start; /* sit at the top of the strip, beside the first foundation */
