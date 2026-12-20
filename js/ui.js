@@ -300,6 +300,13 @@ export function stackDiscard() {
         if (deckEl) {
             fanTop = Math.max(0, deckEl.getBoundingClientRect().bottom - discardTop + pad);
         }
+        // Line the fan's background up with the second row of foundations,
+        // which starts in the column beside it, unless that would overlap the
+        // deck (and the deck's shadow).
+        const secondRow = document.getElementById('f5');
+        if (secondRow) {
+            fanTop = Math.max(fanTop, secondRow.getBoundingClientRect().top - discardTop);
+        }
         const container = document.getElementById('container');
         const bottomLimit = container
             ? Math.min(container.getBoundingClientRect().bottom, window.innerHeight)
