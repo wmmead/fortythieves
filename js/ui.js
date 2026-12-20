@@ -231,7 +231,11 @@ export function setHeightOffset(element) {
 // Visually stack cards in each tableau section with a staggered vertical offset
 export function stackCards() {
     const stacks = document.querySelectorAll('section');
-    const cardEl = document.querySelector('.card');
+    // Measure a tableau card, not just the first card on the page: once a
+    // foundation holds a card, that comes first, and on phones foundation
+    // cards are bigger (4 columns instead of 5), which spread the stacks too
+    // far and ran them out of their sections.
+    const cardEl = document.querySelector('#tableau-container .card');
     if (!cardEl) return;
     const cardHeight = cardEl.offsetHeight;
     const staggerCards = cardHeight / 4;

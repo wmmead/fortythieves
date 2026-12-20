@@ -70,7 +70,7 @@ A Wordle-style image of the player's stats (games played, wins, average score), 
 - **All eight medallions are the same size now:** Bill redrew 00 with a plain outer ring. The old 00 is kept as `images/medallions/star-medallion-center.svg`, the stats circle drawn in the middle of every level. The rings and the stats circle are drawn at their natural proportion.
 - **Curved text sits 5px outside each medallion** (`textGap`), measured to the nearest part of the letters, at 44px. It can't grow much: about 45px of room is left at 3 o'clock, which the quote count passes. Each medallion's reach is in `RING_EDGE`; re-measure it if a medallion is redrawn.
 - **Two buttons instead of four:** share (the share sheet) and a copy icon (copies the picture). Without a share sheet, the copy icon is labelled "copy image" and fills the row. With neither (plain http), the window says to hold or right-click the picture. Download and copy text are gone: people screenshot, and the copy button covers pasting.
-- **Still open:** whether to drop the link card (Bill isn't sure it's needed); whether to also copy a link with the picture (apps paste only one of the two, so it's unreliable).
+- **Settled, December 19, 2026:** keep the link card, now Bill's square design. A link with the picture is done: the share button already sends the web address in its text (on the iPad, Messages shows it as the link card; on the Mac, as plain text). The copy button stays picture-only.
 
 **Design notes from December 15** (most now settled by the redesign above)
 - **There are two images to design:**

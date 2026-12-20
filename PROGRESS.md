@@ -1049,3 +1049,9 @@ Chrome's engine on localhost: all eight levels rendered and compared with Bill's
 - **Fast-tap fix on the iPad** (November 7): fast tapping is better and double tap still works; no zooming in two games with `js/noDoubleTapZoom.js`. Keep an eye out for any tap that still goes missing.
 - **Shortcut hint styling** (September 6) — deliberately plain; `.action-bttn .shortcut` and `.platform-mac .action-bttn .shortcut` are the hooks if Bill adjusts the fonts.
 - No other tracked items. (Done June 23: mobile discard layout, discard zone styling, undo-of-a-discard-play jump. Done August 29: first-load autoplay block on `full-deal.mp3`, fixed by gating the initial deal behind the new intro overlay's "Play Game" click. Done September 14: the auto-complete graphics — Bill's `empty-thief.png` / `up-arrow.png` are in. Done October 21: the now-playing display, replaced by console logs.)
+
+## Session: December 19, 2026 — phone fixes (on `main`)
+
+- **Link card:** Bill's square 1200×1200 design; tags updated (committed `3a94891`).
+- **Tableau stacks ran out of their sections on phones.** `stackCards()` measured the first `.card` on the page for its spacing. Once a foundation holds a card, that card comes first, and in the phone layout (≤490px) foundation cards are about 26% bigger (4 columns instead of 5), so every stack spread out more than `setSectionHeights()` allows; stacks of 5 or more overflowed. Fixed by measuring a tableau card. Desktop is unchanged: there foundations and tableau columns are the same width.
+- **Verified** in the browser pane at 390px: with a foundation card first, a 7-card stack keeps 18px spacing and ends 12px inside its section. At 1280px, foundation and tableau columns are both 108px wide. Not tested on a real iPhone.
