@@ -337,6 +337,13 @@ h1 span:last-of-type {
     position: static;
 }
 
+/* When the title has to wrap, break it as "About / Forty Thieves". The
+   reset undoes the logo heading's h1 span rules (block, bigger, red). */
+#instructions h1 .nowrap {
+    all: unset;
+    white-space: nowrap;
+}
+
 #closeinstructions {
     flex-shrink: 0;
     width: 30px;
@@ -1779,8 +1786,15 @@ html.achievements-open {
         padding-top: 10px;
     }
 
+    /* Small enough for "Forty Thieves" to fit on its own line. */
+    #instructions h1 {
+        font-size: 2.5em;
+    }
+
+    /* The button's thin inner border is an outline drawn 8px inside the
+       edge, so padding under about 12px puts the text right against it. */
     .action-bttn {
-        padding: .5rem;
+        padding: .75rem 1rem;
     }
 
     #score-container {
