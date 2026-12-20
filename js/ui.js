@@ -288,9 +288,10 @@ export function stackDiscard() {
     const total = cards.length;
 
     const cardSize = vertical ? cardHeight : cardWidth;
-    // Vertical (mobile): the fan starts just below the deck (which shares the strip)
-    // and runs down to the bottom of the #container, but never past the viewport
-    // bottom. Horizontal (desktop) spans the element's width.
+    // Vertical (mobile): the fan starts level with the second row of foundations
+    // and runs down to the bottom of the screen, less a margin. It isn't tied to
+    // the play area, which shrinks as cards go to the foundations. Horizontal
+    // (desktop) spans the element's width.
     let containerLength, fanTop = 0;
     if (vertical) {
         const discardTop = discard.getBoundingClientRect().top;
@@ -307,10 +308,7 @@ export function stackDiscard() {
         if (secondRow) {
             fanTop = Math.max(fanTop, secondRow.getBoundingClientRect().top - discardTop);
         }
-        const container = document.getElementById('container');
-        const bottomLimit = container
-            ? Math.min(container.getBoundingClientRect().bottom, window.innerHeight)
-            : window.innerHeight;
+        const bottomLimit = window.innerHeight - 10; // the container's padding
         containerLength = bottomLimit - discardTop - fanTop;
     } else {
         containerLength = discard.offsetWidth;

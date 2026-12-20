@@ -1840,6 +1840,11 @@ html.achievements-open {
         /* The score's star reaches past the right edge of the screen; trim it
            there rather than let the page scroll sideways. */
         overflow-x: clip;
+        /* At least as tall as the screen, so the discard fan down the left
+           side, sized to the screen (see stackDiscard in js/ui.js), always
+           fits inside it even when the tableau has shrunk. */
+        min-height: 100svh;
+        margin-bottom: 0;
     }
 
     main {
