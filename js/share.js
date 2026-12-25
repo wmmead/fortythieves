@@ -49,7 +49,8 @@ let openedAt = 0;
 
 const el = id => document.getElementById(id);
 
-function shareStats() {
+// Also used by the medallion on the achievements page.
+export function shareStats() {
     return {
         ...getLatestStats(),
         quoteCount: getCollectedQuotes().length,

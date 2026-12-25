@@ -1231,56 +1231,32 @@ html.achievements-open {
     }
 }
 
-/* The badge at the top: the intro panel's art and logo, smaller, with a
-   label. Everything inside scales off --badge-art (the art's width), using
-   the intro's proportions (a 280px box with 32px text set 155px down). */
+/* At the top: the player's medallion with the logo (js/achievements.js draws
+   it with a see-through background, so the page's sky shows behind it), and
+   the page's title. As big as the screen's height allows: the rest of the page
+   takes about 480px. */
 #achievements-badge {
-    --badge-art: 172px;
+    --medallion: clamp(200px, calc(100svh - 490px), 420px);
     flex-shrink: 0;
-    background-image: url(images/background7.jpg);
-    border: 5px solid #cac4b7;
-    border-radius: 15px;
-    padding: 6px 6px 8px;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
 }
 
-#achievements-art {
-    position: relative;
-    width: var(--badge-art);
-    height: var(--badge-art);
-    background: url(images/introBG.png) center / cover no-repeat;
-}
-
-#achievements-art .logo-text {
-    position: absolute;
-    top: calc(var(--badge-art) * 155 / 280);
-    left: 50%;
-    /* right: 0; */
-    margin: 0;
-    font-family: "Jomhuria", serif;
-    font-size: calc(var(--badge-art) * 32 / 260);
-    line-height: .9em;
-    color: #0d1532;
-    user-select: none;
-}
-
-#achievements-art .logo-text span {
+#achievements-medallion {
     display: block;
-    font-size: 1.8em;
-    text-align: center;
+    width: var(--medallion);
+    aspect-ratio: 1080 / 925; /* the picture's shape (PAGE_HEIGHT in
+        js/shareImage.js); holds its space while it's being drawn */
 }
 
-#achievements-art .logo-text span:last-of-type {
-    color: #c40c02;
+#achievements-medallion:not([src]) {
+    visibility: hidden;
 }
 
 #achievements-badge h2 {
-    margin: 2px 0 0;
+    margin: 6px 0 0;
     text-align: center;
-    font-size: 24px;
+    font-size: 28px;
     font-weight: 700;
     line-height: 1.1;
-    color: #1b1b1b;
 }
 
 /* Quote with an arrow either side. The arrows line up with the quote text
@@ -1378,7 +1354,7 @@ html.achievements-open {
     align-items: center;
     justify-content: center;
     gap: 14px;
-    margin-top: 64px;
+    margin-top: 54px;
 }
 
 /* Clips sideways only, so hover underlines and focus rings above and below
@@ -1493,10 +1469,17 @@ html.achievements-open {
     visibility: hidden;
 }
 
-#quote-count {
-    margin: 14px 0 36px; /* bottom: the least space above the close arrow */
+#quote-progress {
+    margin: 14px 0 28px; /* bottom: the least space above the close arrow */
+    text-align: center;
     font-size: 16px;
+    line-height: 1.4;
     color: rgba(255, 255, 255, 0.7);
+}
+
+#quote-progress p {
+    margin: 0;
+    text-wrap: balance; /* two even lines if it doesn't fit on one */
 }
 
 /* Close arrow: images/up-arrow.png turned to point down, toward the game
@@ -1677,10 +1660,10 @@ html.achievements-open {
 
 @media screen and (max-width: 700px) {
     #achievements-badge {
-        --badge-art: 130px;
+        --medallion: clamp(200px, calc(100svh - 490px), 320px);
     }
     #achievements-badge h2 {
-        font-size: 19px;
+        font-size: 24px;
     }
     #quote-viewer {
         column-gap: 14px;

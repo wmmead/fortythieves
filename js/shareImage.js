@@ -18,8 +18,12 @@ any of them for one level.
 
 FUNCTIONS
 - medallionLevel(quoteCount): which medallion (0-8) that many quotes earns.
+- nextMedallionAt(quoteCount): how many quotes earn the next medallion, or
+  undefined once they have the last one.
 - createShareImage(stats): draw the picture; resolves to a PNG Blob. stats is
   { gamesPlayed, averageScore, winPercent, quoteCount, quoteTotal }.
+  Pass { onPage: true } as well for the achievements page's version, which
+  has a see-through background, a smaller medallion and no curved text.
 */
 
 // The fewest quotes needed for each medallion. Change these to move a level;
@@ -60,6 +64,16 @@ const LEVEL_LAYOUT = {
     0: {},
 };
 
+// The achievements page's version: the thief and title at the same size, with
+// the medallion about 25% smaller, moved up to stay tucked behind the thief and
+// centered on the page. The picture is cut off a little below it: if PAGE_HEIGHT
+// changes, change #achievements-medallion's aspect-ratio in styles.css too.
+const PAGE_LAYOUT = {
+    center: { x: 540, y: 520 },
+    medallionScale: 1.20,
+};
+const PAGE_HEIGHT = 925;
+
 // The parts of the medallion the code draws on, in the SVGs' own units. All
 // nine files share these; re-measure if they're redrawn.
 const MEDALLION = {
@@ -87,6 +101,10 @@ const COLORS = {
 
 export function medallionLevel(quoteCount) {
     return LEVELS.findLastIndex(min => quoteCount >= min);
+}
+
+export function nextMedallionAt(quoteCount) {
+    return LEVELS.find(min => min > quoteCount);
 }
 
 function loadImage(src) {
@@ -188,11 +206,11 @@ function drawTitleWord(ctx, word, box, color) {
     ctx.fillText(word, x, y);
 }
 
-export async function createShareImage({ gamesPlayed, averageScore, winPercent, quoteCount, quoteTotal }) {
+export async function createShareImage({ gamesPlayed, averageScore, winPercent, quoteCount, quoteTotal }, { onPage = false } = {}) {
     const level = medallionLevel(quoteCount);
-    const layout = { ...LAYOUT, ...LEVEL_LAYOUT[level] };
+    const layout = { ...LAYOUT, ...LEVEL_LAYOUT[level], ...(onPage && PAGE_LAYOUT) };
     const [background, thief, medallion] = await Promise.all([
-        loadImage('images/share/background.jpg'),
+        onPage ? null : loadImage('images/share/background.jpg'),
         loadImage('images/share/thief.png'),
         loadImage(`images/medallions/medallion-0${level + 1}.svg`),
         // Canvas text doesn't wait for web fonts the way page text does.
@@ -203,10 +221,10 @@ export async function createShareImage({ gamesPlayed, averageScore, winPercent, 
 
     const canvas = document.createElement('canvas');
     canvas.width = SIZE;
-    canvas.height = SIZE;
+    canvas.height = onPage ? PAGE_HEIGHT : SIZE;
     const ctx = canvas.getContext('2d');
 
-    ctx.drawImage(background, 0, 0, SIZE, SIZE);
+    if (background) ctx.drawImage(background, 0, 0, SIZE, SIZE);
 
     ctx.save();
     ctx.translate(layout.center.x, layout.center.y);
@@ -232,20 +250,22 @@ export async function createShareImage({ gamesPlayed, averageScore, winPercent, 
     ctx.fillText(gamesPlayed === 1 ? 'game' : 'games', 0, 36);
     ctx.restore();
 
-    // Quote count around the upper right, web address along the bottom
-    // Each is drawn with the middle of its letters on a circle, so that
-    // circle is moved out by however far the letters reach toward the
-    // medallion: below the middle for the quote count (its letters stand
-    // outward), above it for the address (its letters stand inward).
-    ctx.fillStyle = layout.curvedColor;
-    ctx.font = layout.curvedFont;
-    ctx.textBaseline = 'middle';
-    const edge = MEDALLION.edge * layout.medallionScale + layout.textGap;
-    const quotes = `${quoteCount} of ${quoteTotal} quotes collected`;
-    drawCircleText(ctx, quotes, edge + ctx.measureText(quotes).actualBoundingBoxDescent,
-        hour(layout.quotesStartHour), { align: 'start' });
-    drawCircleText(ctx, WEB_ADDRESS, edge + ctx.measureText(WEB_ADDRESS).actualBoundingBoxAscent,
-        hour(layout.addressStartHour), { clockwise: false, align: 'start' });
+    if (!onPage) {
+        // Quote count around the upper right, web address along the bottom
+        // Each is drawn with the middle of its letters on a circle, so that
+        // circle is moved out by however far the letters reach toward the
+        // medallion: below the middle for the quote count (its letters stand
+        // outward), above it for the address (its letters stand inward).
+        ctx.fillStyle = layout.curvedColor;
+        ctx.font = layout.curvedFont;
+        ctx.textBaseline = 'middle';
+        const edge = MEDALLION.edge * layout.medallionScale + layout.textGap;
+        const quotes = `${quoteCount} of ${quoteTotal} quotes collected`;
+        drawCircleText(ctx, quotes, edge + ctx.measureText(quotes).actualBoundingBoxDescent,
+            hour(layout.quotesStartHour), { align: 'start' });
+        drawCircleText(ctx, WEB_ADDRESS, edge + ctx.measureText(WEB_ADDRESS).actualBoundingBoxAscent,
+            hour(layout.addressStartHour), { clockwise: false, align: 'start' });
+    }
     ctx.restore();
 
     // The thief in front of the medallion, then the title

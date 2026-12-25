@@ -16,6 +16,9 @@ are grey and disabled.
 Collected quotes come from quoteCollection.js (saved in localStorage, in the
 order won). With none collected yet, the page says how to earn one. After a
 win or a stats reset, refreshAchievements() brings the page up to date.
+The medallion at the top is the share picture (shareImage.js) without its
+background: the player's own medallion and stats, redrawn when the page opens
+if anything in it has changed.
 SHOWCASE (below) can be switched on to treat every quote as collected, for
 trying out the viewer.
 
@@ -33,11 +36,14 @@ FUNCTIONS
 
 The number row shows a set of 15 numbers (8 on narrow screens) with small
 arrows to move between sets; it also follows along when the quote showing
-moves outside the set. A count of collected quotes sits below it.
+moves outside the set. A count of collected quotes sits below it, then how
+many earn the next medallion.
 */
 
 import { QUOTES } from './quotes.js';
 import { getCollectedQuotes } from './quoteCollection.js';
+import { createShareImage, nextMedallionAt } from './shareImage.js';
+import { shareStats } from './share.js';
 
 const OPEN_CLASS = 'achievements-open'; // on <html>; styles.css does the sliding
 // Also on <html>, from the moment the page opens until it has finished
@@ -64,10 +70,37 @@ function setGameInert(inert) {
     }
 }
 
+// The stats in the medallion showing, so it's only redrawn when they change.
+let medallionStats = '';
+let medallionUrl = null;
+
+async function updateMedallion() {
+    const stats = shareStats();
+    const key = JSON.stringify(stats);
+    if (key === medallionStats) return;
+    medallionStats = key;
+    try {
+        const blob = await createShareImage(stats, { onPage: true });
+        if (key !== medallionStats) return; // a newer one is on its way
+        const img = document.getElementById('achievements-medallion');
+        const oldUrl = medallionUrl;
+        medallionUrl = URL.createObjectURL(blob);
+        img.src = medallionUrl;
+        img.alt = `Forty Thieves. ${stats.gamesPlayed} ${stats.gamesPlayed === 1 ? 'game' : 'games'}, `
+            + `average ${Math.round(stats.averageScore)} points, ${stats.winPercent}% wins, `
+            + `${stats.quoteCount} of ${stats.quoteTotal} quotes collected`;
+        if (oldUrl) URL.revokeObjectURL(oldUrl);
+    } catch (error) {
+        console.error('achievements medallion:', error);
+        if (key === medallionStats) medallionStats = ''; // try again next time
+    }
+}
+
 export function openAchievements() {
     if (open) return;
     open = true;
     const page = document.getElementById('achievements');
+    updateMedallion();
     setGameInert(true);
     page.inert = false;
     clearTimeout(movingTimer); // reopened mid-close: keep the stacking on
@@ -249,6 +282,11 @@ function followCurrent() {
 function updateCount() {
     document.getElementById('quote-count').textContent =
         `${collectedQuotes().length} of ${QUOTES.length} quotes collected`;
+    // Nothing to say once the player has the last medallion.
+    const next = nextMedallionAt(collectedQuotes().length);
+    document.getElementById('next-medallion').textContent = next
+        ? `Enhance your statistics medallion when you collect ${next} quotes.`
+        : '';
 }
 
 // Show collected quote number `index` (0-based), fading the old one out and

@@ -1077,3 +1077,12 @@ Chrome's engine on localhost: all eight levels rendered and compared with Bill's
 - **Players who already have all 40 quotes** go from saved level 7 to 8, so they get "You earned a new medallion!" once after the update.
 - The old `star-medallion*` files are no longer used by the code; still in the folder.
 - Checked in Chrome's engine: all nine levels, 0% and 100%, one- to five-digit game counts; the share window opens at 35 and not at 34. Not tested in Safari or on the iPad or iPhone.
+
+### The player's medallion on the achievements page
+
+- **The badge at the top (intro art and logo) is replaced by the share picture without its background:** the player's own medallion and stats, the thief and the logo, over the page's own sky. The curved text (quote count and web address) is left out: the count is already below the number row, and the player is already on the site. Bill is happy with "forty" staying navy: the sky changes color, so it's readable most of the time.
+- `createShareImage(stats, { onPage: true })` draws it; `updateMedallion()` in `js/achievements.js` runs when the page opens and only redraws if the stats have changed. The alt text gives the stats.
+- **Smaller medallion here:** about 25% smaller than in the share picture, with the thief and title unchanged (it looked overwhelming at full size; Bill set the final size and position). `PAGE_LAYOUT` and `PAGE_HEIGHT` in `js/shareImage.js`.
+- **Size:** the picture is as wide as the screen's height allows, 200px to 420px (320px at most on phones), so the page still fits without scrolling.
+- **Next-medallion line under the quote count:** "Enhance your statistics medallion when you collect X quotes.", X from `nextMedallionAt()` in `js/shareImage.js`; blank once all 40 are collected.
+- Checked in the built-in browser at 1280×700, 1024×768, 390×844 and 375×667. Not tested in Safari or on the iPad or iPhone.
