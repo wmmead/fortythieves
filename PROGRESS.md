@@ -1068,3 +1068,12 @@ Chrome's engine on localhost: all eight levels rendered and compared with Bill's
 
 - **New small cards:** Bill redrew all 52 cards in `cards-small/` (used below 850px wide); committed in `f8f3008`. The old set, `old-cards-small/`, stays out of git via `.gitignore`.
 - **Discard strip cut off on phones:** the fan's length was capped at the bottom of `#container`, which shrinks as tableau cards go to the foundations, so the fan's last cards ran past it and were cut off. Now `stackDiscard()` sizes the fan by the screen (`window.innerHeight` less the container's 10px padding), and on phones `#container` is at least `100svh` tall (margin-bottom 0, so no extra scroll), so the fan always fits inside it. Checked at 390×844: 30 discards with the tableau cut to one card per column; the fan ends at 757px, the container at 844px, no page scroll. Not tested on a real iPhone.
+
+## Session: December 25, 2026 — nine new medallions
+
+- **Bill's new medallions:** `images/medallions/medallion-01.svg` to `09`, copied from his files with `width`/`height` added (some browsers won't draw an SVG on a canvas without them). A new one every five quotes, 35 included.
+- **`js/shareImage.js`:** the average score and win % now fill the outer ring (`drawStatsRing`), with larger text (42 units at 1.59 = 67px, was 52px). The medallion is drawn once, over the ring; the separate center art is gone. All nine files share the same geometry (`MEDALLION`).
+- **Quirks in the art, handled in code:** the center is 299.54,298.65, not 300,300; the left and right dividing lines sit 4 and 6 units above it, so the fills start and end behind them; two thin see-through gaps (inside the stats ring, and a hairline under the star's dark circle) are filled from behind.
+- **Players who already have all 40 quotes** go from saved level 7 to 8, so they get "You earned a new medallion!" once after the update.
+- The old `star-medallion*` files are no longer used by the code; still in the folder.
+- Checked in Chrome's engine: all nine levels, 0% and 100%, one- to five-digit game counts; the share window opens at 35 and not at 34. Not tested in Safari or on the iPad or iPhone.

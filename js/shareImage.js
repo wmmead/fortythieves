@@ -11,19 +11,20 @@ count and web address curving around it, then the thief
 so there is no library and nothing is fetched from another site.
 
 The medallion gets more elaborate as the player collects quotes (LEVELS).
-Every level has the same stats circle in the middle, with that level's
-medallion ring around it. LAYOUT holds the positions, and LEVEL_LAYOUT can
-change any of them for one level.
+Every medallion has the same outer ring, which holds the average score and
+win %, and the same star in the middle for the games played; the ring between
+them is what changes. LAYOUT holds the positions, and LEVEL_LAYOUT can change
+any of them for one level.
 
 FUNCTIONS
-- medallionLevel(quoteCount): which medallion (0-7) that many quotes earns.
+- medallionLevel(quoteCount): which medallion (0-8) that many quotes earns.
 - createShareImage(stats): draw the picture; resolves to a PNG Blob. stats is
   { gamesPlayed, averageScore, winPercent, quoteCount, quoteTotal }.
 */
 
 // The fewest quotes needed for each medallion. Change these to move a level;
-// the position in the list is the number at the end of the image's file name.
-const LEVELS = [0, 5, 10, 15, 20, 25, 30, 40];
+// the first is images/medallions/medallion-01.svg, the last medallion-09.svg.
+const LEVELS = [0, 5, 10, 15, 20, 25, 30, 35, 40];
 
 const SIZE = 1080;
 const MAX_SCORE = 728;
@@ -33,22 +34,17 @@ const WEB_ADDRESS = 'fortythieves.meaddesign.net';
    Measured from Bill's second design (December 17, 2026): a bigger
    medallion filling most of the picture, a smaller thief over its upper
    left, and the title on one line across the top. Everything is in pixels of the
-   1080×1080 picture, except the scales, which are pixels per medallion unit.
+   1080×1080 picture, except medallionScale, which is pixels per medallion
+   unit (the SVGs are 600 across).
 
-   The stats circle in the middle is always star-medallion-center.svg at
-   centerScale. Only the outer ring of each level's medallion shows (at
-   ringScale, the same size within a pixel); the stats circle is drawn on
-   top and hides its middle.
-
-   The curved text sits textGap pixels outside the medallion's outer edge
-   (RING_EDGE), measured to the nearest part of the letters.
+   The curved text sits textGap pixels outside the medallion's outer edge,
+   measured to the nearest part of the letters.
 
    LEVEL_LAYOUT can move or resize anything for one level: give only what
    changes, for example 3: { textGap: 8 }. */
 const LAYOUT = {
     center: { x: 576, y: 589 },
-    centerScale: 1.574,
-    ringScale: 1.567,
+    medallionScale: 1.59,
     // Curved text: angles in clock hours (2 = two o'clock)
     textGap: 5,
     // Starts here, running clockwise. Much before 12:45 it runs into the title.
@@ -64,10 +60,19 @@ const LEVEL_LAYOUT = {
     0: {},
 };
 
-// How far each medallion reaches from its center (to the tips of any
-// scallops), in its own units: the SVGs are 600 across. Measured from the
-// files; re-measure if a medallion is redrawn.
-const RING_EDGE = [284.9, 284.9, 284.9, 282.1, 284.9, 289.7, 291.5, 290.6];
+// The parts of the medallion the code draws on, in the SVGs' own units. All
+// nine files share these; re-measure if they're redrawn.
+const MEDALLION = {
+    center: { x: 299.54, y: 298.65 },
+    edge: 287,                        // the outside of the outer line
+    statsRing: { inner: 210, outer: 280 }, // tucked under the lines either side
+    statsText: 245.5,                 // the middle of the stats ring
+    gapRing: 207,                     // these two fill gaps: see drawStatsRing
+    starRing: 111,
+    // How far the lines that split the ring in half sit above the center
+    leftBar: 4.21,
+    rightBar: 6.21,
+};
 
 const COLORS = {
     navy: '#0d1532',
@@ -76,6 +81,8 @@ const COLORS = {
     scoreWedge: '#0a133b',
     winWedge: '#d3140a',
     white: '#fff',
+    gap: '#f3e5d5',
+    starRing: '#242425',
 };
 
 export function medallionLevel(quoteCount) {
@@ -91,17 +98,43 @@ function loadImage(src) {
     });
 }
 
-// Half circle "pie" that fills from the left: clockwise over the top, or
-// counterclockwise under the bottom. fraction is 0 to 1.
-function drawWedge(ctx, fraction, clockwise, color) {
-    const angle = Math.min(Math.max(fraction, 0), 1) * Math.PI;
-    if (!angle) return;
-    ctx.beginPath();
-    ctx.moveTo(0, -2);
-    ctx.ellipse(0, -2, 166, 171, 0, Math.PI, Math.PI + (clockwise ? angle : -angle), !clockwise);
-    ctx.closePath();
-    ctx.fillStyle = color;
-    ctx.fill();
+// The outer ring's two half circles, each filling from the left: the average
+// score over the top, the win % under the bottom. Both start and end behind
+// the medallion's own dividing lines, which aren't quite level with its center.
+// Drawn before the medallion, whose lines cover the edges.
+function drawStatsRing(ctx, scoreFraction, winFraction) {
+    const { statsRing: { inner, outer }, statsText, gapRing, starRing, leftBar, rightBar } = MEDALLION;
+    const left = Math.PI + Math.asin(leftBar / statsText);
+    const right = Math.PI * 2 - Math.asin(rightBar / statsText);
+    const fill = (from, to, clockwise, color) => {
+        ctx.beginPath();
+        ctx.arc(0, 0, outer, from, to, !clockwise);
+        ctx.arc(0, 0, inner, to, from, clockwise);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+    };
+    const part = fraction => Math.min(Math.max(fraction, 0), 1);
+
+    // The medallions have two thin see-through gaps: one just inside the stats
+    // ring, and a hairline under the dark circle around the star.
+    const disc = (radius, color) => {
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+    };
+    disc(gapRing, COLORS.gap);
+    disc(starRing, COLORS.starRing);
+
+    fill(0, Math.PI * 2, true, COLORS.empty);
+    if (part(scoreFraction)) {
+        fill(left, left + (right - left) * part(scoreFraction), true, COLORS.scoreWedge);
+    }
+    if (part(winFraction)) {
+        const bottomHalf = Math.PI * 2 - (right - left);
+        fill(left, left - bottomHalf * part(winFraction), false, COLORS.winWedge);
+    }
 }
 
 // Clock hours to an angle in radians, clockwise from 12 o'clock.
@@ -158,11 +191,10 @@ function drawTitleWord(ctx, word, box, color) {
 export async function createShareImage({ gamesPlayed, averageScore, winPercent, quoteCount, quoteTotal }) {
     const level = medallionLevel(quoteCount);
     const layout = { ...LAYOUT, ...LEVEL_LAYOUT[level] };
-    const [background, thief, center, ring] = await Promise.all([
+    const [background, thief, medallion] = await Promise.all([
         loadImage('images/share/background.jpg'),
         loadImage('images/share/thief.png'),
-        loadImage('images/medallions/star-medallion-center.svg'),
-        loadImage(`images/medallions/star-medallion_0${level}.svg`),
+        loadImage(`images/medallions/medallion-0${level + 1}.svg`),
         // Canvas text doesn't wait for web fonts the way page text does.
         document.fonts.load('100px Jomhuria'),
         document.fonts.load('400 44px "PT Sans Narrow"'),
@@ -179,25 +211,16 @@ export async function createShareImage({ gamesPlayed, averageScore, winPercent, 
     ctx.save();
     ctx.translate(layout.center.x, layout.center.y);
 
-    // The level's medallion, under everything else
-    const ringWidth = 600 * layout.ringScale;
-    ctx.drawImage(ring, -ringWidth / 2, -ringWidth / 2, ringWidth, ringWidth);
-
-    // The stats circle: wedges, then the level 0 medallion on top
+    // The stats ring, then the level's medallion on top
     ctx.save();
-    ctx.scale(layout.centerScale, layout.centerScale);
-    ctx.beginPath();
-    ctx.ellipse(0, -2, 166, 171, 0, 0, Math.PI * 2);
-    ctx.fillStyle = COLORS.empty;
-    ctx.fill();
-    drawWedge(ctx, averageScore / MAX_SCORE, true, COLORS.scoreWedge);
-    drawWedge(ctx, winPercent / 100, false, COLORS.winWedge);
-    ctx.drawImage(center, -200, -200, 400, 400);
+    ctx.scale(layout.medallionScale, layout.medallionScale);
+    drawStatsRing(ctx, averageScore / MAX_SCORE, winPercent / 100);
+    ctx.drawImage(medallion, -MEDALLION.center.x, -MEDALLION.center.y, 600, 600);
 
     ctx.fillStyle = COLORS.white;
-    ctx.font = '700 33px "PT Sans Narrow", sans-serif';
-    drawCircleText(ctx, `average ${Math.round(averageScore)} pts`, 137, hour(0));
-    drawCircleText(ctx, `${winPercent}% wins`, 137, hour(6), { clockwise: false });
+    ctx.font = '700 42px "PT Sans Narrow", sans-serif';
+    drawCircleText(ctx, `average ${Math.round(averageScore)} pts`, MEDALLION.statsText, hour(0));
+    drawCircleText(ctx, `${winPercent}% wins`, MEDALLION.statsText, hour(6), { clockwise: false });
 
     // Games played, in the star. Smaller once it reaches five digits.
     const games = String(gamesPlayed);
@@ -217,7 +240,7 @@ export async function createShareImage({ gamesPlayed, averageScore, winPercent, 
     ctx.fillStyle = layout.curvedColor;
     ctx.font = layout.curvedFont;
     ctx.textBaseline = 'middle';
-    const edge = RING_EDGE[level] * layout.ringScale + layout.textGap;
+    const edge = MEDALLION.edge * layout.medallionScale + layout.textGap;
     const quotes = `${quoteCount} of ${quoteTotal} quotes collected`;
     drawCircleText(ctx, quotes, edge + ctx.measureText(quotes).actualBoundingBoxDescent,
         hour(layout.quotesStartHour), { align: 'start' });

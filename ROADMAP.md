@@ -69,6 +69,7 @@ A Wordle-style image of the player's stats (games played, wins, average score), 
 - **New picture** from Bill's design: the game's starry gradient, a large medallion filling most of the picture, a smaller thief over its upper left, and the title on one line across the top, drawn in Jomhuria. White curved text outside the medallion: the quote count clockwise from about 12:45 (any earlier runs into the title), the web address counterclockwise from 9 o'clock. The first version had a smaller medallion; in a real text message it and its text were too small to read. Art in `images/share/`. Every position is a setting in `js/shareImage.js` (`LAYOUT`), and any of them can be changed for one level (`LEVEL_LAYOUT`).
 - **All eight medallions are the same size now:** Bill redrew 00 with a plain outer ring. The old 00 is kept as `images/medallions/star-medallion-center.svg`, the stats circle drawn in the middle of every level. The rings and the stats circle are drawn at their natural proportion.
 - **Curved text sits 5px outside each medallion** (`textGap`), measured to the nearest part of the letters, at 44px. It can't grow much: about 45px of room is left at 3 o'clock, which the quote count passes. Each medallion's reach is in `RING_EDGE`; re-measure it if a medallion is redrawn.
+- **New medallions, December 25, 2026** (replaces the medallion notes above): Bill's nine designs, `images/medallions/medallion-01.svg` to `09`. The average score and win % moved to the outer ring, which is the same on every level, and the inner ring gets more elaborate. The stats text is about 29% larger (67px in the picture). All nine share one geometry, held in `MEDALLION` in `js/shareImage.js` (this replaces `RING_EDGE` and the separate center art).
 - **Two buttons instead of four:** share (the share sheet) and a copy icon (copies the picture). Without a share sheet, the copy icon is labelled "copy image" and fills the row. With neither (plain http), the window says to hold or right-click the picture. Download and copy text are gone: people screenshot, and the copy button covers pasting.
 - **Settled, December 19, 2026:** keep the link card, now Bill's square design. A link with the picture is done: the share button already sends the web address in its text (on the iPad, Messages shows it as the link card; on the Mac, as plain text). The copy button stays picture-only.
 
@@ -89,7 +90,7 @@ A Wordle-style image of the player's stats (games played, wins, average score), 
 
 **Status:** built December 15, 2026 with Phase 2, using Bill's eight medallions (`images/medallions/`).
 
-**Decided:** 0 → 5 → 10 → 15 → 20 → 25 → 30 → 40 quotes (`LEVELS` in `js/shareImage.js`). Steps of five up to 40 would need nine medallions, so 06 covers 30–39 and 07 is kept for the full set. The plan below is the original one, with six designs.
+**Decided:** a new medallion every five quotes, 0 → 5 → … → 35 → 40 (`LEVELS` in `js/shareImage.js`), nine in all since December 25, 2026. (The first set had eight and skipped 35.) The plan below is the original one, with six designs.
 
 The share graphic grows more elaborate as the player unlocks quotes: about 6 designs in all.
 
